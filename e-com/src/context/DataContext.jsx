@@ -1,0 +1,34 @@
+import React, { createContext, useContext, useState } from "react";
+import axios from "axios";
+
+export const DataContext = createContext(null);
+
+export const DataProvider = ({ children }) => {
+  const [data, setData] = useState([]);
+
+  const fetchAllProducts = async () => {
+    try {
+      const res = await axios.get("https://fakestoreapi.com/products");
+      setData(res.data);
+    } catch (error) {
+      console.error("Error fetching products:", error);
+    }
+  };
+   const getUniqueCategory =(data,proerty)=>{
+        let newVal = data?.map((curElem)=>{
+            return curElem[proerty]
+        })
+         newVal =[,...new Set(newVal)]
+         return newVal
+    }
+
+    const categoryOnlyData = getUniqueCategory(data,"category")
+     const brandOnlyData = getUniqueCategory(data,"brand")
+  return (
+    <DataContext.Provider value={{ data, fetchAllProducts,categoryOnlyData,brandOnlyData }}>
+      {children}
+    </DataContext.Provider>
+  );
+};
+
+export const getData =()=>useContext(DataContext)
